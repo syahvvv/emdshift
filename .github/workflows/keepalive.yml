@@ -1,0 +1,16 @@
+# Keeps the free Supabase database awake during quiet weeks (it pauses after 7 days without activity).
+name: Keep database awake
+on:
+  schedule:
+    - cron: '17 2 */3 * *'   # every 3 days, 10:17 Brunei time
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read roster state once
+        run: |
+          URL=$(jq -r .url config.json); KEY=$(jq -r .key config.json)
+          if [ "$URL" = "null" ] || [ -z "$URL" ]; then echo "No database configured yet"; exit 0; fi
+          curl -fsS "$URL/rest/v1/app_state?select=updated&id=eq.1" -H "apikey: $KEY"
