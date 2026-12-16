@@ -7,7 +7,7 @@ const E = require('./engine.js');
 const staff = E.prepStaff(JSON.parse(fs.readFileSync(__dirname + '/staff.json', 'utf8')));
 const days = E.buildCalendar(2027, E.HOLIDAYS_2027);
 const byId = Object.fromEntries(staff.map(s => [s.id, s]));
-const hardBreaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest.length + v.doubleDay.length + v.leave.length;
+const hardBreaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest.length + v.doubleDay.length + v.leave.length + v.lieu.length;
 const range = a => Math.max(...a) - Math.min(...a);
 
 // Build the whole year month by month, each month publishing on top of the earlier ones
@@ -143,6 +143,23 @@ test('settings: Admin-edited hours and rest are enforced', () => {
   assert.equal(hardBreaks(v), 0, JSON.stringify(v).slice(0, 300));
   assert.throws(() => E.shiftTable({ dayStart: '25:00' }));
   assert.throws(() => E.shiftTable({ dayStart: '17:00', dayEnd: '08:00' }));
+});
+
+test('in-lieu: Mon night -> Tue, Fri -> Tue/Wed, Sat -> Wed/Tue, Sun -> Mon', () => {
+  assert.deepEqual(E.lieuOptions('2027-01-04'), ['2027-01-05']);              // Monday
+  assert.deepEqual(E.lieuOptions('2027-01-08'), ['2027-01-12', '2027-01-13']); // Friday
+  assert.deepEqual(E.lieuOptions('2027-01-09'), ['2027-01-13', '2027-01-12']); // Saturday (Wednesday first)
+  assert.deepEqual(E.lieuOptions('2027-01-10'), ['2027-01-11']);              // Sunday
+  assert.deepEqual(E.lieuOptions('2027-01-06'), []);                          // Wednesday earns none
+});
+
+test('in-lieu: the whole year never rosters anyone on their only free in-lieu day', () => {
+  const { v } = E.validate(staff, days, YEAR.history);
+  assert.equal(v.lieu.length, 0, v.lieu.slice(0, 5).join(', '));
+  // and validate catches a clash: Sunday day shift + Monday night for the same person
+  const a = { '2027-01-10|D': ['X'], '2027-01-11|N': ['X'] };
+  const one = [{ id: 'X', short: 'X', role: 'F', team: 'Fitter 1' }];
+  assert.ok(E.validate(one, days, a).v.lieu.includes('X 2027-01-10'));
 });
 
 test('validate catches broken rosters', () => {

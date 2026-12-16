@@ -65,13 +65,32 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .tag.pend{color:var(--amberink);border:1px solid var(--amber);background:var(--amberbg)}
 .empty{padding:18px;color:var(--muted);font:500 13px var(--mono);letter-spacing:.04em}
 /* hero / on duty */
-.duty{flex:999 1 640px;min-width:0;background:var(--navy);color:#FFFFFF;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.duty{flex:1 1 100%;min-width:0;background:var(--navy);color:#FFFFFF;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px;background:#2A5A85;border:2px solid #2A5A85}
+.dash>div{background:#0F2A47;padding:14px 18px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.dash .k{font:600 13px var(--mono);letter-spacing:.12em;color:#7FC8EA}
+.dash .v{white-space:nowrap;font-size:46px;font-weight:700;line-height:1.05;color:#FFFFFF;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.dash .v{font-size:34px}}
 .duty-k{font:600 15px var(--mono);letter-spacing:.1em;color:#7FC8EA}
 .crew{display:flex;align-items:center;flex-wrap:wrap;row-gap:8px}
 .crew-p{display:flex;align-items:center;gap:12px;border:1.5px solid var(--cyan);padding:12px 16px;background:#13355A;color:#FFFFFF;cursor:pointer;text-align:left}
 .crew-p:hover{background:#1A4470}
 .crew-n{font-size:28px;font-weight:700;line-height:1.05;display:block}
 .crew-t{font:500 13px var(--mono);letter-spacing:.08em;color:#9FC9E6;display:block}
+.rc{border:1.5px solid var(--line);padding:10px;background:#FFFFFF}
+.rc-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.rc-sum{font-size:13px;letter-spacing:.04em;color:var(--ink2);text-align:center}
+.rc-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.rc-t{font:700 14px var(--mono);letter-spacing:.08em;color:var(--navy);text-align:center;margin-bottom:6px}
+.rc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.rc-h{font:600 11px var(--mono);color:var(--muted);text-align:center;padding:4px 0}
+.rc-d{position:relative;height:40px;border:0;background:transparent;font:600 15px var(--mono);color:var(--navy);cursor:pointer}
+.rc-d:hover{outline:2px solid var(--cyan)}
+.rc-d.we{color:var(--blue)}.rc-d.ph{color:var(--red)}
+.rc-d.in{background:#DCEFFA}
+.rc-d.a,.rc-d.b{background:var(--navy);color:#FFFFFF}
+.rc-dot{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--amber);display:inline-block}
+.rc-dot.l{background:var(--cyan)}
 .lrow{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line2)}
 .lrow.we{background:#F3F8FC}.lrow.today{box-shadow:inset 4px 0 0 var(--cyan)}
 .ld{font-size:13px;color:var(--ink2)}.ld b{font-size:20px;color:var(--navy)}
@@ -87,6 +106,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .kpis>div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .kpis>div:nth-child(2n){border-right:0}
 .kpis>div:nth-last-child(-n+2){border-bottom:0}
+@media (min-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis>div{border-bottom:0!important;border-right:1px solid var(--line)!important}.kpis>div:last-child{border-right:0!important}}
 .kpi-v{font-size:36px;font-weight:700;line-height:1}
 .kpi-s{font:500 10.5px var(--mono);letter-spacing:.05em;color:var(--ink2);margin-top:4px}
 /* tools */
@@ -342,6 +362,7 @@ function nowParts() {
 }
 const nowMin = () => { const p = nowParts(); return E.dayIndex(p.date) * 1440 + p.min; };
 const todayIso = () => nowParts().date;
+const fmtLeft = mins => { mins = Math.max(0, Math.round(mins)); const d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = mins % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${pad(m)}m` : `${m}m`; };
 const keyStart = k => E.dayIndex(k.slice(0, 10)) * 1440 + TT[k.slice(-1)].start;
 const keyEnd = k => E.dayIndex(k.slice(0, 10)) * 1440 + TT[k.slice(-1)].end;
 function statusOf(k, now) {
@@ -352,6 +373,7 @@ function statusOf(k, now) {
 const dlabel = date => { const d = DAYMAP[date]; return d ? `${DOW[d.dow]} ${+date.slice(8)} ${MS[d.month]}` : date; };
 const klabel = k => `${dlabel(k.slice(0, 10))} · ${TT[k.slice(-1)].label}`;
 function tickClock() {
+  const cd = document.getElementById('cd'); if (cd) cd.textContent = fmtLeft(+cd.dataset.t - nowMin());
   const p = nowParts(), d = new Date(Date.UTC(+p.date.slice(0, 4), +p.date.slice(5, 7) - 1, +p.date.slice(8, 10)));
   $('#clock').textContent = `${DOW[d.getUTCDay()]} ${pad(d.getUTCDate())} · ${pad(Math.floor(p.min / 60))}:${pad(p.min % 60)}:${pad(p.sec)}`;
 }
@@ -502,13 +524,18 @@ const visibleKey = k => VIS.includes(+k.slice(5, 7) - 1);
 const requester = r => r.type === 'cover' ? r.staffB : r.staffA;
 
 /* ---------- rule check for a proposed change ---------- */
+// Duty days of a person (in roster a) whose every allowed in-lieu day is worked or on leave.
+function noLieu(id, a) {
+  const worked = new Set(shiftsOf(id, a).map(k => k.slice(0, 10)));
+  return [...worked].filter(d => { const op = E.lieuOptions(d).filter(x => x.slice(0, 4) === d.slice(0, 4)); return op.length && op.every(x => worked.has(x) || onLeave(id, x)); });
+}
 function checkChange(o) {
   const errs = [], oks = [];
   const a = {}; Object.keys(EFF).forEach(k => { a[k] = EFF[k].slice(); });
   if (!applyChange(a, o)) return { errs: ['That shift no longer matches the roster. Refresh and pick again.'], oks };
   const now = nowMin(), touched = [o.shiftA, o.shiftB].filter(Boolean);
   touched.forEach(k => { if (keyStart(k) <= now) errs.push(`${klabel(k)} has already started.`); });
-  let mixOk = true, teamOk = true, restOk = true;
+  let mixOk = true, teamOk = true, restOk = true, lieuOk = true;
   touched.forEach(k => {
     const ids = a[k], f = ids.filter(id => BY[id].role === 'F').length;
     if (f < 1 || f === ids.length) { mixOk = false; errs.push(`${klabel(k)} would have no ${f < 1 ? 'Fitter' : 'Maintenance'}.`); }
@@ -522,8 +549,10 @@ function checkChange(o) {
       }
     }
     touched.forEach(k => { if (a[k].includes(id) && onLeave(id, k.slice(0, 10))) errs.push(`${BY[id].short} is on approved leave on ${dlabel(k.slice(0, 10))}.`); });
+    const before = noLieu(id, EFF), after = noLieu(id, a).filter(d => !before.includes(d));
+    if (after.length) { lieuOk = false; errs.push(`${BY[id].short} would have no free in-lieu day for duty ${dlabel(after[0])}.`); }
   });
-  if (mixOk) oks.push('FITTER + MAINT'); if (teamOk) oks.push('NO SAME TEAM'); if (restOk) oks.push(SETTINGS.minRestH + 'H REST');
+  if (mixOk) oks.push('FITTER + MAINT'); if (teamOk) oks.push('NO SAME TEAM'); if (restOk) oks.push(SETTINGS.minRestH + 'H REST'); if (lieuOk) oks.push('IN-LIEU FREE');
   return { errs, oks };
 }
 
@@ -611,9 +640,13 @@ function viewRoster() {
   let cur = allKeys.find(k => statusOf(k, now) === 'now'), label = 'ON DUTY NOW';
   if (!cur) { cur = allKeys.find(k => keyStart(k) > now); label = 'NEXT ON DUTY'; }
   const duty = cur ? `<section class="duty" aria-label="${label}">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline">
-        <div class="duty-k">${label} · ${TT[cur.slice(-1)].label.toUpperCase()} · ${esc(TT[cur.slice(-1)].time.replace(' – ', ' → '))}</div>
-        <div class="mono" style="font-size:11.5px;letter-spacing:.08em;color:#CFE6F5">${esc(dlabel(cur.slice(0, 10)))} ${YEAR}</div></div>
+      <div class="duty-k" style="font-size:18px">${label}</div>
+      <div class="dash">
+        <div><div class="k">SHIFT</div><div class="v" style="color:${cur.endsWith('|D') ? '#F2B84B' : '#FFFFFF'}">${cur.endsWith('|D') ? '☀ DAY' : '☾ NIGHT'}</div></div>
+        <div><div class="k">TIME</div><div class="v">${esc(TT[cur.slice(-1)].time.replace(' – ', '–'))}</div></div>
+        <div><div class="k">${label === 'ON DUTY NOW' ? 'ENDS IN' : 'STARTS IN'}</div><div class="v" id="cd" data-t="${label === 'ON DUTY NOW' ? keyEnd(cur) : keyStart(cur)}">${fmtLeft((label === 'ON DUTY NOW' ? keyEnd(cur) : keyStart(cur)) - now)}</div></div>
+        <div><div class="k">DATE</div><div class="v" style="font-size:34px">${esc(dlabel(cur.slice(0, 10)))}</div></div>
+      </div>
       <div class="crew">${EFF[cur].map((id, i) => `${i ? '<span class="valve" aria-hidden="true"></span>' : ''}<button type="button" class="crew-p" data-pop="${esc(id)}" data-m="${+cur.slice(5, 7) - 1}" aria-haspopup="dialog" aria-expanded="false">${badge(id)}<span><span class="crew-n">${esc(BY[id].short)}</span><span class="crew-t">${esc(teamName(BY[id].team))}</span></span></button>`).join('')}</div>
       <div class="mono" style="font-size:11px;color:#9FC9E6;letter-spacing:.05em">CHECK ✓ ${EFF[cur].length} STAFF · ✓ FITTER + MAINTENANCE</div></section>`
     : `<section class="duty"><div class="duty-k">NO MORE SHIFTS IN THE PUBLISHED MONTHS</div></section>`;
@@ -622,7 +655,7 @@ function viewRoster() {
   const counts = STAFF.map(s => mk.filter(k => EFF[k].includes(s.id)).length);
   const lo = Math.min(...counts), hi = Math.max(...counts), avg = (counts.reduce((a, b) => a + b, 0) / STAFF.length).toFixed(1);
   const { v } = E.validate(STAFF, DAYS, Object.fromEntries(mk.map(k => [k, EFF[k]])), LEAVES, SETTINGS);
-  const conflicts = v.underfilled.length + v.mix.length + v.team.length + v.rest.length + v.doubleDay.length + v.leave.length;
+  const conflicts = v.underfilled.length + v.mix.length + v.team.length + v.rest.length + v.doubleDay.length + v.leave.length + v.lieu.length;
   const pend = REQS.filter(r => r.status === 'pending').length;
   const kpis = `<section class="kpis" aria-label="${MONTHS[m]} figures">
     <div><div class="lbl">Shifts</div><div class="kpi-v">${mk.length}</div><div class="kpi-s">${mk.filter(k => k.endsWith('|N')).length} NIGHT · ${mk.filter(k => k.endsWith('|D')).length} DAY</div></div>
@@ -758,7 +791,7 @@ function bindMe() {
    One in-lieu day per person per qualifying duty day:
    Monday night -> Tuesday. Friday -> next Tuesday (or Wednesday). Saturday -> next Wednesday (or Tuesday).
    Sunday -> Monday. Admin can pick the other allowed day. A day the person is on duty or on leave is never used. */
-const LIEU_OFFSETS = { 1: [1], 5: [4, 5], 6: [4, 3], 0: [1] };
+const LIEU_OFFSETS = E.LIEU_OFFSETS;   // rules live in engine.js
 const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const dowOf = d => new Date(d + 'T00:00:00Z').getUTCDay();
 function dutyDays(id) {
@@ -1089,6 +1122,7 @@ function issuesFor(m, work) {
   v.team.filter(mine).forEach(k => out.push({ k, t: `${klabel(k)} · two people from the same team` }));
   v.leave.filter(mine).forEach(x => { const [k, id] = x.split(' '); out.push({ k, id, t: `${klabel(k)} · ${BY[id].short} is on approved leave` }); });
   v.rest.filter(mine).forEach(x => out.push({ t: `Under ${SETTINGS.minRestH}h rest · ${x}` }));
+  v.lieu.filter(x => x.split(' ')[1].startsWith(key)).forEach(x => { const [id, dt] = x.split(' '); out.push({ t: `${BY[id].short} has no free in-lieu day for duty ${dlabel(dt)}` }); });
   v.doubleDay.filter(mine).forEach(x => out.push({ t: `Two shifts on one day · ${BY[x.split(' ')[0]].short} ${x.split(' ')[1]}` }));
   const seen = new Set(); return out.filter(o => { const s = o.t; if (seen.has(s)) return false; seen.add(s); return true; });
 }
@@ -1204,6 +1238,7 @@ function admLeave() {
         <div style="display:flex;flex-direction:column;gap:5px"><label for="lv-who" class="fl">STAFF</label><select id="lv-who" class="inp" required><option value="">Pick…</option>${STAFF.slice().sort((x, y) => x.short.localeCompare(y.short)).map(s => `<option value="${esc(s.id)}">${esc(s.short)}</option>`).join('')}</select></div>
         <div style="display:flex;flex-direction:column;gap:5px"><label for="lv-from" class="fl">FIRST DAY</label><input type="date" id="lv-from" class="inp" min="${YEAR}-01-01" max="${YEAR}-12-31" required></div>
         <div style="display:flex;flex-direction:column;gap:5px"><label for="lv-to" class="fl">LAST DAY</label><input type="date" id="lv-to" class="inp" min="${YEAR}-01-01" max="${YEAR}-12-31" required></div>
+        <div id="lv-cal" style="grid-column:1/-1"></div>
         <button class="btn pri" type="submit">Add leave</button></form></section>
     <section class="box note" style="border-left:6px solid #7D97AF">Leave rule now: <b>${SETTINGS.leaveMode === 'prorate' ? 'Pro-rate, no catch-up' : SETTINGS.leaveMode === 'catchup' ? 'Catch up after return' : 'Ignore leave'}</b>. Change it under <a href="#/admin/settings">Settings</a>. Months not built yet skip people on leave automatically; built months show the shifts above to replace.</section>`;
 }
@@ -1315,6 +1350,7 @@ function bindAdmin() {
   };
   v.oninput = e => { const t = e.target; if (t.dataset.h != null) { const h = adm.hol[+t.dataset.h]; h[t.dataset.f] = t.type === 'checkbox' ? (t.checked ? 1 : 0) : t.value; } };
   const lvf = $('#lvf');
+  if (lvf) bindLvCal();
   if (lvf) lvf.addEventListener('submit', async e => {
     e.preventDefault(); const id = $('#lv-who').value, from = $('#lv-from').value, to = $('#lv-to').value;
     if (!id || !from || !to || to < from) { toast('Pick a person and a valid date range.', true); return; }
@@ -1334,6 +1370,45 @@ function bindAdmin() {
     if (a !== b) { toast("The two PINs don't match.", true); return; }
     const r = await admin.setPin(a); if (r.ok) { $('#p1').value = $('#p2').value = ''; } await admAfterWrite(r, 'PIN changed. Use the new PIN next time.');
   });
+}
+/* airline-style range picker for Plan leave: tap the first day, then the last day */
+const lvc = { m: null, hover: null };
+function drawLvCal() {
+  const box = $('#lv-cal'); if (!box) return;
+  const from = $('#lv-from').value, to = $('#lv-to').value, who = $('#lv-who').value;
+  if (lvc.m == null) lvc.m = Math.max(0, Math.min(10, from ? +from.slice(5, 7) - 1 : CUR));
+  const end = to || (from && lvc.hover && lvc.hover >= from ? lvc.hover : '');
+  const duty = new Set(), lieu = new Set();
+  if (who) { Object.keys(EFF).forEach(k => { if (EFF[k].includes(who)) duty.add(k.slice(0, 10)); }); dutyDays(who).forEach(d => { const l = lieuFor(who, d); if (l.date) lieu.add(l.date); }); }
+  const month = m => {
+    const ds = DAYS.filter(x => x.month === m), lead = (ds[0].dow + 6) % 7;
+    return `<div class="rc-m"><div class="rc-t">${MONTHS[m].toUpperCase()} ${YEAR}</div><div class="rc-g">${['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map(x => `<span class="rc-h">${x}</span>`).join('')}${'<span></span>'.repeat(lead)}${ds.map(x => {
+      const d = x.date, inR = from && end && d > from && d < end;
+      const cls = ['rc-d', x.special ? 'we' : '', x.holiday ? 'ph' : '', d === from ? 'a' : '', d === end ? 'b' : '', inR ? 'in' : ''].join(' ');
+      return `<button type="button" class="${cls}" data-lvd="${d}" aria-label="${esc(dlabel(d))}${duty.has(d) ? ', on duty' : ''}">${+d.slice(8)}${duty.has(d) ? '<i class="rc-dot"></i>' : lieu.has(d) ? '<i class="rc-dot l"></i>' : ''}</button>`; }).join('')}</div></div>`;
+  };
+  const n = from && to ? E.dayIndex(to) - E.dayIndex(from) + 1 : from ? 1 : 0;
+  const hits = who && from ? [...duty].filter(d => d >= from && d <= (to || from)).length : 0;
+  box.innerHTML = `<div class="rc"><div class="rc-bar"><button type="button" class="btn sm" data-lvnav="-1" ${lvc.m <= 0 ? 'disabled' : ''} aria-label="Earlier months">‹</button>
+      <span class="mono rc-sum">${from ? `<b>${esc(dlabel(from))}</b>${to ? ` → <b>${esc(dlabel(to))}</b> · ${n} DAY${n > 1 ? 'S' : ''}` : ' → TAP THE LAST DAY'}${who ? ` · ${hits} DUTY DAY${hits === 1 ? '' : 'S'} INSIDE` : ''}` : 'TAP THE FIRST DAY OF LEAVE'}</span>
+      <button type="button" class="btn sm" data-lvnav="1" ${lvc.m >= 10 ? 'disabled' : ''} aria-label="Later months">›</button></div>
+    <div class="rc-ms">${month(lvc.m)}${month(lvc.m + 1)}</div>
+    <div class="legend" style="padding:6px 2px 0"><span><i class="rc-dot" style="position:static"></i>ON DUTY</span><span><i class="rc-dot l" style="position:static"></i>IN-LIEU</span><span><span class="tag ph">PH</span>HOLIDAY</span></div></div>`;
+}
+function bindLvCal() {
+  const box = $('#lv-cal'); if (!box) return;
+  lvc.m = null; lvc.hover = null; drawLvCal();
+  box.addEventListener('click', e => {
+    const nav = e.target.closest('[data-lvnav]'); if (nav) { lvc.m = Math.max(0, Math.min(10, lvc.m + +nav.dataset.lvnav)); drawLvCal(); return; }
+    const b = e.target.closest('[data-lvd]'); if (!b) return;
+    const d = b.dataset.lvd, f = $('#lv-from'), t = $('#lv-to');
+    if (!f.value || t.value) { f.value = d; t.value = ''; }
+    else if (d < f.value) { f.value = d; }
+    else { t.value = d; }
+    lvc.hover = null; drawLvCal();
+  });
+  box.addEventListener('mouseover', e => { const b = e.target.closest('[data-lvd]'); if (b && $('#lv-from').value && !$('#lv-to').value && lvc.hover !== b.dataset.lvd) { lvc.hover = b.dataset.lvd; drawLvCal(); } });
+  ['#lv-from', '#lv-to', '#lv-who'].forEach(q => $(q).addEventListener('change', () => { lvc.m = null; drawLvCal(); }));
 }
 function tickLock() {
   if (!adm.unlocked) return;

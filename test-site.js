@@ -16,7 +16,7 @@ const ZAIM = staff.find(s => s.short === "Za'imuddin").id;
 
 const results = [];
 const check = (name, ok, info) => { results.push({ name, ok: !!ok }); console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (info ? '  — ' + info : '')); };
-const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest.length + v.doubleDay.length + v.leave.length;
+const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest.length + v.doubleDay.length + v.leave.length + (v.lieu || []).length;
 
 (async () => {
   const browser = await chromium.launch();

@@ -54,6 +54,15 @@
   //            'catchup' / 'ignore' = shifts missed on leave are made up in later months.
   const DEFAULT_SETTINGS = { dayStart: '08:00', dayEnd: '17:30', nightStart: '17:30', nightEnd: '08:00', minRestH: 24, leaveMode: 'prorate' };
   const toMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); if (!m || +m[1] > 23 || +m[2] > 59) throw new Error('Bad time: ' + t); return +m[1] * 60 + +m[2]; };
+  // In-lieu: a duty on these weekdays earns one day off on one of these later days (first = default).
+  // Monday night -> Tuesday. Friday -> next Tuesday or Wednesday. Saturday -> next Wednesday or Tuesday. Sunday -> Monday.
+  const LIEU_OFFSETS = { 1: [1], 5: [4, 5], 6: [4, 3], 0: [1] };
+  const isoPlus = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  function lieuOptions(date) {
+    const o = LIEU_OFFSETS[new Date(date + 'T00:00:00Z').getUTCDay()];
+    return o ? o.map(n => isoPlus(date, n)) : [];
+  }
+
   function shiftTable(settings) {
     const c = Object.assign({}, DEFAULT_SETTINGS, settings || {});
     const ds = toMin(c.dayStart), de = toMin(c.dayEnd), ns = toMin(c.nightStart);
@@ -122,7 +131,7 @@
     // per-person state
     const st = {};
     staff.forEach(s => {
-      st[s.id] = { last: -1e9, lastDay: -1e9, dates: new Set(), year: 0, month: new Array(12).fill(0), special: 0, dayShift: 0, night: 0, avail: new Array(12).fill(0) };
+      st[s.id] = { lieu: [], last: -1e9, lastDay: -1e9, dates: new Set(), year: 0, month: new Array(12).fill(0), special: 0, dayShift: 0, night: 0, avail: new Array(12).fill(0) };
     });
     // availability per month (days not on leave) — used to scale fair share for people on leave
     const monthDays = new Array(12).fill(0);
@@ -135,6 +144,7 @@
     const record = (id, d, sh) => {
       const p = st[id], di = dayIndex(d.date);
       p.last = di * 1440 + T[sh].end; p.lastDay = di;
+      if (!p.dates.has(d.date)) { const o = lieuOptions(d.date); if (o.length) p.lieu.push(o); }
       p.dates.add(d.date); p.year++; p.month[d.month]++;
       if (d.special) p.special++;
       if (sh === 'D') p.dayShift++; else p.night++;
@@ -154,7 +164,9 @@
         const meanYear = staff.reduce((t, s) => t + st[s.id].year, 0) / staff.length;
         const cands = staff.filter(s => {
           const p = st[s.id];
-          return !onLeave(s.id, d.date) && !p.dates.has(d.date) && start - p.last >= REST;
+          if (onLeave(s.id, d.date) || p.dates.has(d.date) || start - p.last < REST) return false;
+          // working on d must leave every earned in-lieu with at least one free day
+          return p.lieu.every(o => !o.includes(d.date) || o.some(x => x !== d.date && !p.dates.has(x) && !onLeave(s.id, x)));
         }).map(s => {
           const p = st[s.id];
           const prorate = !opts.settings || !opts.settings.leaveMode || opts.settings.leaveMode === 'prorate';
@@ -193,7 +205,7 @@
     leaves = leaves || [];
     const T = shiftTable(settings);
     const byId = {}; staff.forEach(s => { byId[s.id] = s; });
-    const v = { slots: 0, underfilled: [], mix: [], team: [], rest: [], doubleDay: [], leave: [] };
+    const v = { slots: 0, underfilled: [], mix: [], team: [], rest: [], doubleDay: [], leave: [], lieu: [] };
     const shifts = {}; staff.forEach(s => { shifts[s.id] = []; });
     // Only check the months this roster covers (one month or the whole year); a missing slot in such a month is unfilled.
     const months = new Set(Object.keys(assign).map(k => k.slice(0, 7)));
@@ -218,6 +230,11 @@
         if (list[i].date === list[i - 1].date) v.doubleDay.push(s.id + ' ' + list[i].date);
         else if (list[i].s - list[i - 1].e < T.minRest) v.rest.push(`${s.short} ${list[i - 1].date}${list[i - 1].sh}→${list[i].date}${list[i].sh}`);
       }
+      const worked = new Set(list.map(x => x.date));
+      worked.forEach(dt => {
+        const o = lieuOptions(dt).filter(x => x.slice(0, 4) === dt.slice(0, 4));
+        if (o.length && o.every(x => worked.has(x) || leaves.some(l => l.id === s.id && x >= l.from && x <= l.to))) v.lieu.push(s.id + ' ' + dt);
+      });
       const month = new Array(12).fill(0); list.forEach(x => month[x.month]++);
       return {
         id: s.id, short: s.short, role: s.role, team: s.team, total: list.length, month,
@@ -275,7 +292,7 @@
     const { v, stats } = validate(staff, days, assign, leaves, settings);
     const rg = a => a.length ? Math.max(...a) - Math.min(...a) : 0;
     const pool = stats.filter(x => !(leaves || []).some(l => l.id === x.id));
-    const hard = errors.length + v.underfilled.length + v.mix.length + v.team.length + v.rest.length + v.doubleDay.length + v.leave.length;
+    const hard = errors.length + v.underfilled.length + v.mix.length + v.team.length + v.rest.length + v.doubleDay.length + v.leave.length + v.lieu.length;
     return hard * 1e6 + rg(pool.map(s => s.month[month])) * 1e4 + rg(pool.map(s => s.total)) * 1e3 + rg(pool.map(s => s.special)) * 100 + rg(pool.map(s => s.day)) * 10;
   }
 
@@ -304,7 +321,10 @@
       if (new Set(team).size !== team.length) return false;
       const roles = crew.map(id => byId[id].role).concat(s.role);
       if (!roles.includes('F') || !roles.includes('M')) return false;
-      return mine[s.id].every(x => x.k !== o.key && x.date !== date && (x.e + T.minRest <= s0 || e0 + T.minRest <= x.s));
+      if (!mine[s.id].every(x => x.k !== o.key && x.date !== date && (x.e + T.minRest <= s0 || e0 + T.minRest <= x.s))) return false;
+      const worked = new Set(mine[s.id].map(x => x.date).concat(date));
+      const off = x => worked.has(x) || leaves.some(l => l.id === s.id && x >= l.from && x <= l.to);
+      return [...worked].every(dt => { const op = lieuOptions(dt); return !op.length || !op.every(off); });
     }).map(s => ({
       id: s.id, short: s.short, team: s.team, role: s.role,
       year: mine[s.id].length, month: mine[s.id].filter(x => +x.date.slice(5, 7) - 1 === month).length
@@ -327,6 +347,6 @@
     return out;
   }
 
-  const api = { cost, generateBest, generateMonth, suggestReplacements, personMonth, shiftTable, DEFAULT_SETTINGS, monthStart, SHORT, HOLIDAYS_2027, SHIFTS, PER_SHIFT, MIN_REST, prepStaff, buildCalendar, generate, validate, dayIndex };
+  const api = { lieuOptions, LIEU_OFFSETS, cost, generateBest, generateMonth, suggestReplacements, personMonth, shiftTable, DEFAULT_SETTINGS, monthStart, SHORT, HOLIDAYS_2027, SHIFTS, PER_SHIFT, MIN_REST, prepStaff, buildCalendar, generate, validate, dayIndex };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RosterEngine = api;
 })(typeof self !== 'undefined' ? self : this);
