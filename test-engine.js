@@ -145,12 +145,14 @@ test('settings: Admin-edited hours and rest are enforced', () => {
   assert.throws(() => E.shiftTable({ dayStart: '17:00', dayEnd: '08:00' }));
 });
 
-test('in-lieu: Mon night -> Tue, Fri -> Tue/Wed, Sat -> Wed/Tue, Sun -> Mon', () => {
+test('in-lieu: Mon-Thu night -> next day, Fri -> Tue/Wed, Sat -> Wed/Tue, Sun -> Mon', () => {
   assert.deepEqual(E.lieuOptions('2027-01-04'), ['2027-01-05']);              // Monday
   assert.deepEqual(E.lieuOptions('2027-01-08'), ['2027-01-12', '2027-01-13']); // Friday
   assert.deepEqual(E.lieuOptions('2027-01-09'), ['2027-01-13', '2027-01-12']); // Saturday (Wednesday first)
   assert.deepEqual(E.lieuOptions('2027-01-10'), ['2027-01-11']);              // Sunday
-  assert.deepEqual(E.lieuOptions('2027-01-06'), []);                          // Wednesday earns none
+  assert.deepEqual(E.lieuOptions('2027-01-05'), ['2027-01-06']);              // Tuesday -> Wednesday
+  assert.deepEqual(E.lieuOptions('2027-01-06'), ['2027-01-07']);              // Wednesday -> Thursday
+  assert.deepEqual(E.lieuOptions('2027-01-07'), ['2027-01-08']);              // Thursday -> Friday
 });
 
 test('in-lieu: the whole year never rosters anyone on their only free in-lieu day', () => {

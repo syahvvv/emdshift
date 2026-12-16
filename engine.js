@@ -56,7 +56,7 @@
   const toMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); if (!m || +m[1] > 23 || +m[2] > 59) throw new Error('Bad time: ' + t); return +m[1] * 60 + +m[2]; };
   // In-lieu: a duty on these weekdays earns one day off on one of these later days (first = default).
   // Monday night -> Tuesday. Friday -> next Tuesday or Wednesday. Saturday -> next Wednesday or Tuesday. Sunday -> Monday.
-  const LIEU_OFFSETS = { 1: [1], 5: [4, 5], 6: [4, 3], 0: [1] };
+  const LIEU_OFFSETS = { 1: [1], 2: [1], 3: [1], 4: [1], 5: [4, 5], 6: [4, 3], 0: [1] };   // Mon-Thu night -> next day, Fri -> Tue/Wed, Sat -> Wed/Tue, Sun -> Mon
   const isoPlus = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
   function lieuOptions(date) {
     const o = LIEU_OFFSETS[new Date(date + 'T00:00:00Z').getUTCDay()];
