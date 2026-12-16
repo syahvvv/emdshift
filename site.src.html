@@ -15,7 +15,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background-color:var(--paper);color:var(--navy);font-family:var(--sans);font-size:16px;
   background-image:linear-gradient(#C9DFEF 1px,transparent 1px),linear-gradient(90deg,#C9DFEF 1px,transparent 1px),linear-gradient(#E1EDF6 1px,transparent 1px),linear-gradient(90deg,#E1EDF6 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
 body.hero-on{background-image:url(/*IMG:roster-hero.webp*/),linear-gradient(#C9DFEF 1px,transparent 1px),linear-gradient(90deg,#C9DFEF 1px,transparent 1px),linear-gradient(#E1EDF6 1px,transparent 1px),linear-gradient(90deg,#E1EDF6 1px,transparent 1px);background-size:100% auto,120px 120px,120px 120px,24px 24px,24px 24px;background-repeat:no-repeat,repeat,repeat,repeat,repeat;background-position:center 28px,0 0,0 0,0 0,0 0}
-a{color:var(--blue)}a:hover{color:var(--navy)}
+a{color:var(--blue)}
 button,input,select,textarea{font:inherit;color:inherit}
 .mono{font-family:var(--mono)}
 .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
@@ -37,17 +37,13 @@ header.top{padding-top:20px}
 nav.tabs{background:#FFFFFF;border:2px solid var(--navy);border-top:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:0 8px}
 .tabs-l{display:flex;flex-wrap:wrap}
 .tab{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;color:var(--ink2);text-decoration:none;font:700 12.5px var(--mono);letter-spacing:.06em;border-bottom:3px solid transparent}
-.tab:hover{color:var(--navy)}
 .tab[aria-current=page]{color:var(--navy);border-bottom-color:var(--cyan)}
 .tab b{color:var(--cyan)}
 .tabs-r{display:flex;gap:8px;padding:6px 0;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;font:600 16px var(--sans);letter-spacing:.02em;text-decoration:none;cursor:pointer;border:1.5px solid var(--navy);background:#FFFFFF;color:var(--navy)}
-.btn:hover{background:#EAF4FB;color:var(--navy)}
-.btn.sm{min-height:40px;font-size:15px;padding:0 14px}
+.btn.sm{min-height:44px;font-size:15px;padding:0 14px}
 .btn.wa{background:var(--green);border-color:var(--green);color:#FFFFFF}
-.btn.wa:hover{background:#17633F;color:#FFFFFF}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#FFFFFF}
-.btn.pri:hover{background:#164E84;color:#FFFFFF}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 main.wrap{padding-top:20px;padding-bottom:40px;display:flex;flex-direction:column;gap:18px}
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
@@ -74,7 +70,6 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .duty-k{font:600 15px var(--mono);letter-spacing:.1em;color:#7FC8EA}
 .crew{display:flex;align-items:center;flex-wrap:wrap;row-gap:8px}
 .crew-p{display:flex;align-items:center;gap:12px;border:1.5px solid var(--cyan);padding:12px 16px;background:#13355A;color:#FFFFFF;cursor:pointer;text-align:left}
-.crew-p:hover{background:#1A4470}
 .crew-n{font-size:28px;font-weight:700;line-height:1.05;display:block}
 .crew-t{font:500 13px var(--mono);letter-spacing:.08em;color:#9FC9E6;display:block}
 .rc{border:1.5px solid var(--line);padding:10px;background:#FFFFFF}
@@ -84,8 +79,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .rc-t{font:700 14px var(--mono);letter-spacing:.08em;color:var(--navy);text-align:center;margin-bottom:6px}
 .rc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .rc-h{font:600 11px var(--mono);color:var(--muted);text-align:center;padding:4px 0}
-.rc-d{position:relative;height:40px;border:0;background:transparent;font:600 15px var(--mono);color:var(--navy);cursor:pointer}
-.rc-d:hover{outline:2px solid var(--cyan)}
+.rc-d{position:relative;height:44px;border:0;background:transparent;font:600 15px var(--mono);color:var(--navy);cursor:pointer}
 .rc-d.we{color:var(--blue)}.rc-d.ph{color:var(--red)}
 .rc-d.in{background:#DCEFFA}
 .rc-d.a,.rc-d.b{background:var(--navy);color:#FFFFFF}
@@ -118,7 +112,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .mnav button:disabled{opacity:.25;cursor:default}
 .mnav span{padding:0 12px;font-size:20px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
 .find{display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1.5px solid var(--cyan);padding:0 12px;min-height:44px}
-.find input{border:0;outline:none;font-weight:600;font-size:16px;width:170px;background:transparent}
+.find input{border:0;outline:none;font-weight:600;font-size:16px;width:170px;min-height:44px;background:transparent}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font:500 11px var(--mono);letter-spacing:.05em;color:var(--ink2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 /* calendar */
@@ -144,9 +138,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .sbox.D .sbox-k{color:var(--amberink)}
 .noday{margin:0 6px 4px;border:1px dashed #B6D3E8;color:#7D97AF;font:500 9.5px var(--mono);letter-spacing:.08em;padding:4px 6px;text-align:center}
 .nm{display:flex;align-items:center;gap:6px;width:100%;font-size:16px;line-height:1.3;padding:1px 4px;border:0;border-radius:3px;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
-.nm:hover{background:#D7ECF8}
 .nm.hl{background:var(--cyan);color:#FFFFFF;font-weight:600}
-.nm.hl:hover{background:#1B8FC0}
 .nm.hl .symF,.nm.hl .symM{outline:1.5px solid #FFFFFF}
 .nm:focus-visible,.crew-p:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .chg{color:var(--amberink);font-weight:700}
@@ -206,7 +198,6 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .list-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 18px;border-bottom:1px solid var(--line2)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .pick a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:#FFFFFF;border:1.5px solid var(--line);text-decoration:none;color:var(--navy);font-weight:600}
-.pick a:hover{border-color:var(--blue)}
 /* requests */
 .flow{min-width:900px;display:flex;align-items:center}
 .flow-s{display:flex;align-items:center;gap:10px;border:1.5px solid var(--blue);padding:8px 12px;background:#FFFFFF;flex:none}
@@ -258,12 +249,10 @@ textarea.inp{padding:10px 12px;min-height:64px;resize:vertical}
 .chero h1{font-size:56px;line-height:.95}
 @media (max-width:520px){.chero{padding:24px 18px}.chero h1{font-size:40px}}
 .quick{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;border:1.5px solid var(--line);background:#FFFFFF;color:var(--navy);text-decoration:none;font-size:16px;font-weight:600}
-.quick:hover{border-color:var(--green);color:var(--navy)}
 /* admin */
 .adm-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--red);color:#FFFFFF;padding:8px 14px;font-size:12px;letter-spacing:.06em}
 .side{flex:1 1 200px;max-width:100%;padding:6px 0;display:flex;flex-direction:column;align-self:flex-start}
 .side a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;color:var(--ink2);text-decoration:none;font:700 12px var(--mono);letter-spacing:.06em;border-left:3px solid transparent}
-.side a:hover{color:var(--navy);background:var(--paper)}
 .side a.on{color:var(--navy);border-left-color:var(--cyan);background:#EAF4FB}
 .mtiles{min-width:780px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
 .mtile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 6px;min-height:66px;border:0;cursor:pointer;text-align:left;font-family:var(--mono)}
@@ -282,6 +271,50 @@ textarea.inp{padding:10px 12px;min-height:64px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);visibility:hidden;background:var(--navy);color:#FFFFFF;padding:12px 18px;font-weight:600;transition:transform .25s;z-index:60;max-width:calc(100vw - 32px)}
 .toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
 .toast.bad{background:var(--red)}
+
+/* ---------- motion: tap feedback, hover lift (mouse only), shake, reveal, drawing ---------- */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+a,button,select,input,textarea,label,summary,[data-act],[data-pop]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn,.tab,.crew-p,.quick,.pick a,.mtile,.cyn button,.seg label,.nm,.rc-d,.side a{transition:transform .16s var(--out),box-shadow .2s var(--out),background-color .15s,color .15s,border-color .15s}
+.inp{transition:border-color .15s,box-shadow .2s var(--out)}
+.inp:focus{box-shadow:0 0 0 4px rgba(44,182,232,.2)}
+@media (hover:hover){
+a:hover{color:var(--navy)}
+.tab:hover{color:var(--navy)}
+.btn:hover{background:#EAF4FB;color:var(--navy)}
+.btn.wa:hover{background:#17633F;color:#FFFFFF}
+.btn.pri:hover{background:#164E84;color:#FFFFFF}
+.crew-p:hover{background:#1A4470}
+.rc-d:hover{outline:2px solid var(--cyan)}
+.nm:hover{background:#D7ECF8}
+.nm.hl:hover{background:#1B8FC0}
+.pick a:hover{border-color:var(--blue)}
+.quick:hover{border-color:var(--green);color:var(--navy)}
+.side a:hover{color:var(--navy);background:var(--paper)}
+.btn:hover:not(:disabled),.quick:hover,.pick a:hover,.mtile:hover,.crew-p:hover{transform:translateY(-2px);box-shadow:0 4px 0 rgba(20,43,73,.18)}
+.cyn button:hover{transform:translateY(-2px);box-shadow:0 4px 0 rgba(20,43,73,.2)}
+}
+.btn:active:not(:disabled),.quick:active,.pick a:active,.mtile:active,.crew-p:active,.seg label:active,.cyn button:active,.tab:active,.side a:active{transform:scale(.97);box-shadow:none}
+.btn.pri:active:not(:disabled),.btn.wa:active:not(:disabled),.cyes:active{transform:scale(.95)}
+.nm:active,.rc-d:active{transform:scale(.94)}
+@keyframes shake{0%,100%{transform:translateX(0)}18%{transform:translateX(-9px)}36%{transform:translateX(8px)}54%{transform:translateX(-6px)}72%{transform:translateX(4px)}88%{transform:translateX(-2px)}}
+.shake{animation:shake .45s var(--out);border-color:var(--red)!important}
+.rv{opacity:0;transform:translateY(22px)}
+.rv.in{opacity:1;transform:none;transition:opacity .6s var(--out) var(--d,0ms),transform .6s var(--out) var(--d,0ms)}
+@keyframes popin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.pop{animation:popin .45s var(--spring) both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.cdim{animation:fadein .2s ease both}.cbox{animation:popin .4s var(--spring) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+svg [pathLength]{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .9s var(--out) .1s forwards}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.flow-a,.valve,.sbar i{transform-origin:left center;animation:growx .7s var(--out) var(--d,0ms) both}
+@keyframes spinin{from{opacity:0;transform:rotate(-90deg) scale(.4)}to{opacity:1;transform:none}}
+.sym-i{display:inline-block;animation:spinin .7s var(--spring) .15s both}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.live-dot{animation:blink 2s ease-in-out infinite}
+@media (pointer:coarse){.srow a{display:flex;align-items:center;min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1!important;transform:none!important}svg [pathLength]{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -298,7 +331,7 @@ textarea.inp{padding:10px 12px;min-height:64px;resize:vertical}
     <div class="tb-r">
       <div><div class="lbl">Sheet</div><div class="tb-v" id="tb-sheet">—</div></div>
       <div><div class="lbl" id="tb-k2">Status</div><div class="tb-v" id="tb-v2">—</div></div>
-      <div><div class="lbl">Local time <span style="color:var(--green)">● LIVE</span></div><div class="tb-v" id="clock">—</div></div>
+      <div><div class="lbl">Local time <span style="color:var(--green)"><span class="live-dot">●</span> LIVE</span></div><div class="tb-v" id="clock">—</div></div>
     </div>
   </div>
   <nav class="tabs" aria-label="Main">
@@ -311,8 +344,8 @@ textarea.inp{padding:10px 12px;min-height:64px;resize:vertical}
       <a class="tab" href="#/contact" data-tab="contact"><b>06</b>CONTACT</a>
     </div>
     <div class="tabs-r">
-      <a class="btn sm wa" id="wa-top" href="#/contact"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp Admin</a>
-      <a class="btn sm" href="#/admin"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Admin</a>
+      <a class="btn sm wa" id="wa-top" href="#/contact"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path pathLength="100" d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp Admin</a>
+      <a class="btn sm" href="#/admin"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect pathLength="100" x="4" y="11" width="16" height="10" rx="1"/><path pathLength="100" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Admin</a>
     </div>
   </nav>
 </header>
@@ -569,11 +602,11 @@ function checkChange(o) {
 }
 
 /* ---------- small UI helpers ---------- */
-function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3600); }
+function toast(msg, bad) { if (bad) shake(document.activeElement); const t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3600); }
 const sym = id => `<span class="sym${BY[id].role}" aria-hidden="true"></span>`;
 const badge = id => `<span class="badge ${BY[id].role}">${esc(teamCode(BY[id].team))}</span>`;
 const waLink = text => 'https://wa.me/' + ADMIN.wa + (text ? '?text=' + encodeURIComponent(text) : '');
-const ICON_WA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>';
+const ICON_WA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path pathLength="100" d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>';
 function findStaff(q) {
   q = String(q || '').trim().toLowerCase(); if (!q) return null;
   return STAFF.find(s => s.short.toLowerCase() === q) || STAFF.find(s => s.id === q) || STAFF.find(s => s.short.toLowerCase().includes(q)) || STAFF.find(s => s.name.toLowerCase().includes(q)) || null;
@@ -654,7 +687,7 @@ function viewRoster() {
   const duty = cur ? `<section class="duty" aria-label="${label}">
       <div class="duty-k" style="font-size:18px">${label}</div>
       <div class="dash">
-        <div><div class="k">SHIFT</div><div class="v" style="color:${cur.endsWith('|D') ? '#F2B84B' : '#FFFFFF'}">${cur.endsWith('|D') ? '☀ DAY' : '☾ NIGHT'}</div></div>
+        <div><div class="k">SHIFT</div><div class="v" style="color:${cur.endsWith('|D') ? '#F2B84B' : '#FFFFFF'}">${cur.endsWith('|D') ? '<span class="sym-i">☀</span> DAY' : '<span class="sym-i">☾</span> NIGHT'}</div></div>
         <div><div class="k">TIME</div><div class="v">${esc(TT[cur.slice(-1)].time.replace(' – ', '–'))}</div></div>
         <div><div class="k">${label === 'ON DUTY NOW' ? 'ENDS IN' : 'STARTS IN'}</div><div class="v" id="cd" data-t="${label === 'ON DUTY NOW' ? keyEnd(cur) : keyStart(cur)}">${fmtLeft((label === 'ON DUTY NOW' ? keyEnd(cur) : keyStart(cur)) - now)}</div></div>
         <div><div class="k">DATE</div><div class="v" style="font-size:34px">${esc(dlabel(cur.slice(0, 10)))}</div></div>
@@ -679,7 +712,7 @@ function viewRoster() {
   const mine = hl ? mk.filter(k => EFF[k].includes(hl)).length : 0;
   const tools = `<div class="tools panel"><div class="tools-l">
       <div class="mnav"><button type="button" id="m-prev" aria-label="Previous month" ${i <= 0 ? 'disabled' : ''}>‹</button><span>${MONTHS[m].toUpperCase()} ${YEAR}</span><button type="button" id="m-next" aria-label="Next month" ${i >= VIS.length - 1 ? 'disabled' : ''}>›</button></div>
-      <div class="find"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label for="who" class="lbl" style="font-size:11px">Find me</label><input id="who" list="staff-list" autocomplete="off" placeholder="Type your name" value="${esc(me ? me.short : ui.find)}"></div>
+      <div class="find"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" aria-hidden="true"><circle pathLength="100" cx="11" cy="11" r="7"/><path pathLength="100" d="m20 20-3.5-3.5"/></svg><label for="who" class="lbl" style="font-size:11px">Find me</label><input id="who" list="staff-list" autocomplete="off" placeholder="Type your name" value="${esc(me ? me.short : ui.find)}"></div>
       <span class="mono" style="font-size:11.5px;color:var(--blue);letter-spacing:.05em">${me ? `${mine} SHIFTS · ` : ''}TAP ANY NAME FOR MONTHLY SUMMARY</span></div>
     <div class="legend"><span><span class="symF"></span>FITTER</span><span><span class="symM"></span>MAINTENANCE</span><span><span style="width:14px;height:9px;background:var(--amberbg);border:1px solid var(--amber)"></span>DAY ${esc(TT.D.time.replace(' – ', '–'))}</span><span><span style="width:14px;height:9px;background:var(--navy)"></span>NIGHT ${esc(TT.N.time.replace(' – ', '–'))}</span><span><span class="tag ph">PH</span>PUBLIC HOLIDAY</span></div></div>
     <datalist id="staff-list">${STAFF.map(s => `<option value="${esc(s.short)}">`).join('')}</datalist>`;
@@ -986,7 +1019,14 @@ function formBody() {
 }
 function bindRequests() {
   const rf = $('#rf'); if (!rf) return;
-  const redraw = focusId => { rf.innerHTML = formBody(); bindForm(); if (focusId) { const el = document.getElementById(focusId); if (el) el.focus(); } };
+  let lastChk = (rf.querySelector('.chk') || {}).textContent;
+  const redraw = focusId => {
+    rf.innerHTML = formBody(); bindForm();
+    const el = focusId && document.getElementById(focusId); if (el) el.focus();
+    const c = rf.querySelector('.chk'), txt = c ? c.textContent : null;
+    if (c && txt !== lastChk) { c.classList.add('pop'); const w = $('#wa-prev'); if (w) w.classList.add('pop'); if (c.classList.contains('bad')) shake(el); }
+    lastChk = txt;
+  };
   function bindForm() {
     const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
     on('f-who', 'change', e => { form.who = e.target.value || null; form.shiftA = ''; form.with = ''; if (form.who) { local.me = form.who; saveLocal(); } redraw('f-who'); });
@@ -1176,7 +1216,12 @@ function workFor(m) {
 function fillSlot(m, k) {
   const a = adm.work.a, ctx = Object.assign({}, aroundMonth(m), historyBefore(m), a), keep = (a[k] || []).slice();
   const date = k.slice(0, 10), s0 = keyStart(k), e0 = keyEnd(k);
-  const free = STAFF.filter(s => !keep.includes(s.id) && !onLeave(s.id, date) && Object.keys(ctx).every(x => x === k || !ctx[x].includes(s.id) || (x.slice(0, 10) !== date && (keyEnd(x) + TT.minRest <= s0 || e0 + TT.minRest <= keyStart(x)))))
+  // Taking this shift must leave every duty day (this one too) with a free in-lieu day.
+  const lieuOk = id => {
+    const worked = new Set(Object.keys(ctx).filter(x => x !== k && ctx[x].includes(id)).map(x => x.slice(0, 10)).concat(date));
+    return [...worked].every(d => { const op = E.lieuOptions(d).filter(x => x.slice(0, 4) === d.slice(0, 4)); return !op.length || !op.every(x => worked.has(x) || onLeave(id, x)); });
+  };
+  const free = STAFF.filter(s => !keep.includes(s.id) && !onLeave(s.id, date) && lieuOk(s.id) && Object.keys(ctx).every(x => x === k || !ctx[x].includes(s.id) || (x.slice(0, 10) !== date && (keyEnd(x) + TT.minRest <= s0 || e0 + TT.minRest <= keyStart(x)))))
     .map(s => ({ s, n: Object.keys(ctx).filter(x => ctx[x].includes(s.id)).length })).sort((x, y) => x.n - y.n).map(x => x.s);
   const need = 3 - keep.length;
   const pick = (start, chosen) => {
@@ -1463,6 +1508,48 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   return { page: h[0] || 'roster', a: h[1] || null, b: h[2] || null };
 }
+/* ---------- motion ---------- */
+const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+function shake(el) {
+  if (!el || !el.matches || !el.matches('.inp, input, select, textarea')) return;
+  el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  setTimeout(() => el.classList.remove('shake'), 500);
+}
+// Numbers glide from the old value to the new one (every number in the text, so "3–4" works too).
+const lastNums = {};
+function tweenNumbers(page) {
+  document.querySelectorAll('#view .kpi-v, #view .sbar b').forEach((el, i) => {
+    const key = page + '|' + i, txt = el.textContent, old = lastNums[key];
+    lastNums[key] = txt;
+    if (old === txt || RM.matches) return;
+    const to = (txt.match(/\d+/g) || []).map(Number);
+    if (!to.length) return;
+    const skel = t => t.replace(/\d+/g, '#');
+    const from = old != null && skel(old) === skel(txt) ? old.match(/\d+/g).map(Number) : to.map(() => 0);
+    if (old != null) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    const t0 = performance.now(), dur = 750;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      let j = 0; el.textContent = txt.replace(/\d+/g, () => { const v = Math.round(from[j] + (to[j] - from[j]) * e); j++; return v; });
+      if (p < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = txt;
+    };
+    requestAnimationFrame(step);
+  });
+}
+// Sections and cards fade upward as they come on screen, a little after each other.
+let revealIO = null;
+function reveal() {
+  if (RM.matches || !('IntersectionObserver' in window)) return;
+  if (revealIO) revealIO.disconnect();
+  revealIO = new IntersectionObserver(entries => {
+    let n = 0;
+    entries.forEach(e => { if (!e.isIntersecting) return; e.target.style.setProperty('--d', Math.min(n++, 7) * 70 + 'ms'); e.target.classList.add('in'); revealIO.unobserve(e.target); });
+  }, { rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('#view > *:not(datalist):not(script), #view .rq, #view .kpis > div, #view .dash > div, #view .lrow, #view .srow, #view .mtile, #view .flow-s').forEach(el => { el.classList.add('rv'); revealIO.observe(el); });
+  document.querySelectorAll('#view .flow-a, #view .valve').forEach((el, i) => el.style.setProperty('--d', 250 + i * 160 + 'ms'));
+  document.querySelectorAll('#view .sbar i').forEach((el, i) => el.style.setProperty('--d', Math.min(i, 40) * 12 + 'ms'));
+}
+let revealNext = true;
 function render() {
   closePop();
   const r = route(), v = $('#view');
@@ -1479,10 +1566,12 @@ function render() {
   if (page === 'admin') { if (r.a && SECTIONS.some(x => x[0] === r.a)) { if (adm.section !== r.a) adm.sel = null; adm.section = r.a; } v.innerHTML = viewAdmin(); bindAdmin(); tickLock(); } else { $('#view').onclick = null; $('#view').oninput = null; $('#view').onchange = null; }
   const b = $('#banner');
   document.body.classList.toggle('admin-on', page === 'admin' && adm.unlocked);
+  tweenNumbers(page);
+  if (revealNext) { revealNext = false; reveal(); }
   b.innerHTML = (!LIVE ? '<div class="strip">PREVIEW MODE · REQUESTS ARE SAVED ON THIS DEVICE ONLY</div>' : '') + (LIVE && !online ? '<div class="strip warn" role="alert">CAN\'T REACH THE SERVER · ' + (local.cache ? 'SHOWING THE LAST ROSTER LOADED ON THIS PHONE' : 'CHECK YOUR CONNECTION AND RELOAD') + '</div>' : '');
 }
 let lastPage = null;
-window.addEventListener('hashchange', () => { const p = route().page; render(); if (p !== lastPage) { window.scrollTo(0, 0); $('#view').focus({ preventScroll: true }); } lastPage = p; });
+window.addEventListener('hashchange', () => { const p = route().page; if (p !== lastPage) revealNext = true; render(); if (p !== lastPage) { window.scrollTo(0, 0); $('#view').focus({ preventScroll: true }); } lastPage = p; });
 
 async function refresh() { await pull(); computeVisible(); recompute(); }
 (async () => {

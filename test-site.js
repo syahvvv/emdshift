@@ -136,10 +136,11 @@ const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest
 
   // ---- Summary
   p = await page('#/summary');
+  await p.waitForTimeout(900);   // let the numbers finish counting up
   const totals = await p.locator('.srow .sbar b').allTextContents();
   check('Summary: per-person totals add up to 129', totals.reduce((a, b) => a + +b, 0) === 129 && totals.length === 35);
   check('Summary: no "Fairness" wording', !/fairness/i.test(await p.evaluate(() => document.body.innerText)));
-  await p.selectOption('#sum-m', 'year');
+  await p.selectOption('#sum-m', 'year'); await p.waitForTimeout(900);
   const ytot = await p.locator('.srow .sbar b').allTextContents();
   check('Summary: 2027 so far adds January + February', ytot.reduce((a, b) => a + +b, 0) === Object.keys(both).length * 3);
   await p.close();
@@ -261,7 +262,7 @@ const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest
   // staff side sees the admin's work
   p = await page('#/roster', '2027-03-05T10:00');
   const marN = days.filter(d => d.date.startsWith('2027-03')).reduce((t, d) => t + d.shifts.length, 0) + 1;
-  check('Staff: March is visible once published, with the new holiday day shift', (await p.locator('.cal .nm').count()) === marN * 3, marN + ' shifts');
+  check('Staff: March is visible once published, with the new holiday day shift', (await p.locator('.cal .nm').count()) === marN * 3, marN + ' shifts expected, names found ' + (await p.locator('.cal .nm').count()));
   await p.close();
   p = await page('#/roster');
   check('Staff: approved swap no longer shows as pending', (await p.locator('.cal .tag.pend').count()) === 0);
