@@ -225,6 +225,12 @@ const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest
   await p.click('a[href="#/admin/log"]'); await p.waitForTimeout(150);
   const logN = await p.locator('#view .list-r').count();
   check('Admin: change log records the work', logN >= 6, logN + ' entries');
+  await p.click('a[href="#/admin/inlieu"]'); await p.waitForTimeout(200);
+  check('Admin: In-lieu lists duty days with an allowed day picked', (await p.locator('select[data-lieu]').count()) > 0);
+  const lsel = p.locator('select[data-lieu]').filter({ has: p.locator('option:nth-child(2)') }).first();
+  const lkey = await lsel.getAttribute('data-lieu'), lalt = await lsel.locator('option').nth(1).getAttribute('value');
+  await lsel.selectOption(lalt); await p.waitForTimeout(300);
+  check('Admin: changing an in-lieu day is saved', (await p.locator('select[data-lieu="' + lkey + '"]').inputValue()) === lalt);
   await p.click('button[data-act="lock"]'); await p.waitForTimeout(150);
   const locked = (await p.locator('#pin').count()) === 1;
   await p.fill('#pin', '202727'); await p.click('#pinf button'); await p.waitForTimeout(200);

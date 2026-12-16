@@ -744,6 +744,36 @@ function bindMe() {
   if (n) n.onclick = () => { ui.month = VIS[VIS.indexOf(ui.month) + 1]; render(); };
 }
 
+/* ----- In-lieu days -----
+   One in-lieu day per person per qualifying duty day:
+   Monday night -> Tuesday. Friday -> next Tuesday (or Wednesday). Saturday -> next Wednesday (or Tuesday).
+   Sunday -> Monday. Admin can pick the other allowed day. A day the person is on duty or on leave is never used. */
+const LIEU_OFFSETS = { 1: [1], 5: [4, 5], 6: [4, 3], 0: [1] };
+const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const dowOf = d => new Date(d + 'T00:00:00Z').getUTCDay();
+function dutyDays(id) {
+  const out = new Set();
+  Object.keys(EFF).forEach(k => { if (EFF[k].includes(id) && LIEU_OFFSETS[dowOf(k.slice(0, 10))]) out.add(k.slice(0, 10)); });
+  return [...out].sort();
+}
+function busyOn(id, date) {
+  return Object.keys(EFF).some(k => k.startsWith(date) && EFF[k].includes(id)) || LEAVES.some(l => l.id === id && date >= l.from && date <= l.to);
+}
+function lieuFor(id, duty) {
+  const options = LIEU_OFFSETS[dowOf(duty)].map(n => addDays(duty, n)).filter(d => d.startsWith(String(YEAR))).map(d => ({ date: d, clash: busyOn(id, d) }));
+  const chosen = (SETTINGS.inLieu || {})[duty + '|' + id];
+  if (chosen && options.some(o => o.date === chosen)) return { date: chosen, options, manual: true, clash: busyOn(id, chosen) };
+  const free = options.find(o => !o.clash);
+  return { date: free ? free.date : (options[0] ? options[0].date : null), options, manual: false, clash: !free };
+}
+function lieuPanel(id) {
+  if (!id || !BY[id] || !VIS.length) return '';
+  const today = todayIso();
+  const list = dutyDays(id).map(d => ({ d, l: lieuFor(id, d) })).filter(x => x.l.date && x.l.date >= today);
+  return `<section class="box" aria-label="In-lieu days"><div style="padding:12px 18px;border-bottom:2px solid var(--navy);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 class="h" style="font-size:22px">MY IN-LIEU DAYS</h2><span class="mono" style="font-size:12px;color:var(--ink2)">MON NIGHT → TUE · FRI → TUE/WED · SAT → WED/TUE · SUN → MON</span></div>
+    ${list.length ? list.map(x => `<div class="list-r" style="padding:10px 18px;font-size:16px"><span style="flex:1 1 220px">Duty <b>${esc(dlabel(x.d))}</b></span><span style="flex:1 1 220px">${x.l.clash ? '<span style="color:var(--red);font-weight:700">Clashes with a duty. Admin will pick a day.</span>' : `In-lieu <b>${esc(dlabel(x.l.date))}</b>${x.l.manual ? ' <span class="mono" style="font-size:11px;color:var(--muted)">SET BY ADMIN</span>' : ''}`}</span></div>`).join('') : '<div class="empty">NO UPCOMING IN-LIEU DAYS</div>'}</section>`;
+}
+
 /* ----- 03 Requests ----- */
 const TYPES = { swap: 'SWAP', cover: 'TAKE OVER', give: 'GIVE AWAY', leave: 'LEAVE', other: 'OTHER' };
 const typeName = r => TYPES[r.type] || r.type.toUpperCase();
@@ -995,7 +1025,7 @@ function viewContact() {
 /* ----- Admin ----- */
 const adm = { unlocked: false, months: {}, log: [], section: 'rosters', month: null, work: null, dirty: false, sel: null, last: Date.now(), confirm: null };
 const LOCK_MS = 15 * 60000;
-const SECTIONS = [['rosters', 'ROSTERS'], ['requests', 'REQUESTS'], ['leave', 'LEAVE'], ['holidays', 'HOLIDAYS'], ['staff', 'STAFF · ' + STAFF.length], ['settings', 'SETTINGS'], ['log', 'CHANGE LOG']];
+const SECTIONS = [['rosters', 'ROSTERS'], ['requests', 'REQUESTS'], ['leave', 'LEAVE'], ['holidays', 'HOLIDAYS'], ['staff', 'STAFF · ' + STAFF.length], ['inlieu', 'IN-LIEU'], ['settings', 'SETTINGS'], ['log', 'CHANGE LOG']];
 function lockAdmin(msg) { adm.unlocked = false; adminPin = null; adm.work = null; adm.dirty = false; adm.sel = null; if (route().page === 'admin') { render(); if (msg) toast(msg); } }
 async function admLoad() {
   const r = await admin.load();
@@ -1064,7 +1094,7 @@ function viewAdmin() {
   setTop('ADMIN', 'Signed in', ADMIN.name.toUpperCase());
   const pend = REQS.filter(r => r.status === 'pending').length;
   const nav = SECTIONS.map(([id, l]) => `<a href="#/admin/${id}" class="${adm.section === id ? 'on' : ''}">${l}${id === 'requests' && pend ? ` <span style="background:#D99A32;color:var(--navy);padding:1px 7px">${pend}</span>` : ''}</a>`).join('');
-  const body = { rosters: admRosters, requests: admRequests, leave: admLeave, holidays: admHolidays, staff: admStaff, settings: admSettings, log: admLog }[adm.section]();
+  const body = { rosters: admRosters, requests: admRequests, leave: admLeave, holidays: admHolidays, staff: admStaff, inlieu: admInLieu, settings: admSettings, log: admLog }[adm.section]();
   return `<div class="adm-bar"><span class="mono">ADMIN MODE · ${LIVE ? 'LIVE DATABASE' : 'PREVIEW ON THIS DEVICE'}</span><span class="mono">AUTO-LOCK IN <strong id="lock-in">15:00</strong></span><button type="button" class="btn sm" data-act="lock" style="border-color:#FFFFFF;background:#FFFFFF">Lock now</button></div>
     <div class="row2"><nav class="side box" aria-label="Admin sections">${nav}</nav><div style="flex:999 1 760px;min-width:0;display:flex;flex-direction:column;gap:18px">${body}</div></div>`;
 }
@@ -1169,6 +1199,21 @@ function admSettings() {
       <button class="btn" type="submit">Change PIN</button></form><div class="mono" style="padding:0 18px 12px;font-size:10.5px;color:var(--muted)">PIN IS CHECKED ON THE SERVER · 5 WRONG TRIES = 15 MIN LOCK</div></section>
     <section class="box" style="border-color:var(--red)"><div style="padding:12px 18px;border-bottom:1px solid var(--red)"><h2 class="h" style="color:var(--red)">BEFORE LAUNCH</h2></div><div style="padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="flex:1 1 300px">Delete all test requests and leave. Months stay as they are. This cannot be undone.</span>${cbtn('clear', 'Delete all requests and leave', 'This deletes everything. Tap again', '', 'style="border-color:var(--red);color:var(--red)"')}</div></section>`;
 }
+function admInLieu() {
+  const pubM = Object.keys(PUB).map(k => +k.slice(5, 7) - 1).sort((a, b) => a - b);
+  if (!pubM.length) return '<section class="box empty">PUBLISH A MONTH FIRST. IN-LIEU DAYS COME FROM PUBLISHED ROSTERS.</section>';
+  if (adm.lieuM == null || !pubM.includes(adm.lieuM)) adm.lieuM = pubM.includes(CUR) ? CUR : pubM[0];
+  const m = adm.lieuM, rows = [];
+  STAFF.forEach(st => dutyDays(st.id).filter(d => +d.slice(5, 7) - 1 === m).forEach(d => rows.push({ st, d, l: lieuFor(st.id, d) })));
+  rows.sort((a, b) => a.d.localeCompare(b.d) || a.st.short.localeCompare(b.st.short));
+  const clashes = rows.filter(r => r.l.clash).length;
+  return `<section class="box"><div style="padding:12px 18px;border-bottom:2px solid var(--navy);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:22px">IN-LIEU · ${MONTHS[m].toUpperCase()} ${YEAR}</h2>
+      <span style="display:flex;gap:8px;align-items:center"><label for="lieu-m" class="fl">MONTH</label><select id="lieu-m" class="inp" style="width:auto">${pubM.map(x => `<option value="${x}" ${x === m ? 'selected' : ''}>${MONTHS[x]}</option>`).join('')}</select></span></div>
+    <div class="note" style="padding:10px 18px;border-bottom:1px solid var(--line)">Monday night → Tuesday. Friday → Tuesday (or Wednesday). Saturday → Wednesday (or Tuesday). Sunday → Monday. A day the person is on duty or on leave is skipped automatically. Change a day below; staff see it on My month.</div>
+    ${clashes ? `<div class="issue" style="margin:10px 18px"><span class="tag" style="background:var(--red);color:#FFFFFF">${clashes} CLASH${clashes > 1 ? 'ES' : ''}</span><span>No allowed day is free for these people. Change their duty, or pick a day anyway.</span></div>` : ''}
+    ${rows.length ? rows.map(r => `<div class="list-r" style="padding:8px 18px${r.l.clash ? ';background:#FDF1EE' : ''}"><span style="flex:1 1 200px;font-size:15px"><b>${esc(r.st.short)}</b> <span class="mono" style="font-size:11px;color:var(--muted)">${esc(teamCode(r.st.team))}</span></span><span style="flex:1 1 160px">Duty ${esc(dlabel(r.d))}</span>
+      <select class="inp" style="width:auto;min-width:200px" data-lieu="${esc(r.d + '|' + r.st.id)}" aria-label="In-lieu day for ${esc(r.st.short)}">${r.l.options.map(o => `<option value="${esc(o.date)}" ${o.date === r.l.date ? 'selected' : ''}>${esc(dlabel(o.date))}${o.clash ? ' · ON DUTY/LEAVE' : ''}</option>`).join('')}</select></div>`).join('') : '<div class="empty">NO IN-LIEU DAYS THIS MONTH</div>'}</section>`;
+}
 function admLog() {
   const fmt = t => new Date(Date.parse(t) + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
   return `<section class="box"><div style="padding:12px 18px;border-bottom:2px solid var(--navy)"><h2 style="font-size:22px">CHANGE LOG</h2></div>${adm.log.length ? adm.log.map(l => `<div class="list-r" style="padding:8px 18px"><span class="mono" style="font-size:11.5px;color:var(--muted);width:130px">${esc(fmt(l.at))}</span><span class="mono" style="font-size:11px;font-weight:700;width:130px;color:var(--blue)">${esc(l.action)}</span><span style="flex:1 1 240px">${esc(l.detail || '')}</span></div>`).join('') : '<div class="empty">NOTHING YET</div>'}</section>`;
@@ -1225,6 +1270,15 @@ function bindAdmin() {
     }
     if (act === 'clear') { if (!confirmed('clear')) return; await admAfterWrite(await admin.clear(), 'All requests and leave deleted.'); return; }
   };
+  v.onchange = async e => {
+    const t = e.target; adm.last = Date.now();
+    if (t.id === 'lieu-m') { adm.lieuM = +t.value; render(); return; }
+    if (t.dataset.lieu) {
+      const [d, id] = t.dataset.lieu.split('|');
+      const inLieu = Object.assign({}, SETTINGS.inLieu || {}, { [d + '|' + id]: t.value });
+      await admAfterWrite(await admin.setConfig(Object.assign({}, SETTINGS, { inLieu }), null, `in-lieu ${BY[id].short}: duty ${d} → ${t.value}`), 'In-lieu day saved.');
+    }
+  };
   v.oninput = e => { const t = e.target; if (t.dataset.h != null) { const h = adm.hol[+t.dataset.h]; h[t.dataset.f] = t.type === 'checkbox' ? (t.checked ? 1 : 0) : t.value; } };
   const lvf = $('#lvf');
   if (lvf) lvf.addEventListener('submit', async e => {
@@ -1235,7 +1289,7 @@ function bindAdmin() {
   const sf = $('#sf');
   if (sf) sf.addEventListener('submit', async e => {
     e.preventDefault();
-    const ns = { dayStart: $('#s-dayStart').value, dayEnd: $('#s-dayEnd').value, nightStart: $('#s-nightStart').value, nightEnd: $('#s-nightEnd').value, minRestH: +$('#s-rest').value, leaveMode: (sf.querySelector('input[name=lm]:checked') || {}).value || 'prorate' };
+    const ns = { inLieu: SETTINGS.inLieu || {}, dayStart: $('#s-dayStart').value, dayEnd: $('#s-dayEnd').value, nightStart: $('#s-nightStart').value, nightEnd: $('#s-nightEnd').value, minRestH: +$('#s-rest').value, leaveMode: (sf.querySelector('input[name=lm]:checked') || {}).value || 'prorate' };
     try { E.shiftTable(ns); } catch (err) { toast(err.message, true); return; }
     await admAfterWrite(await admin.setConfig(ns, null, `hours ${ns.dayStart}-${ns.dayEnd} / ${ns.nightStart}-${ns.nightEnd}, rest ${ns.minRestH}h, leave ${ns.leaveMode}`), 'Settings saved.');
   });
@@ -1268,11 +1322,11 @@ function render() {
   if (page === 'me' && !r.a && local.me && BY[local.me]) { location.replace('#/me/' + local.me); return; }
   document.querySelectorAll('.tab').forEach(t => { if (t.dataset.tab === page) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
   if (page === 'roster') { v.innerHTML = viewRoster(); bindRoster(); }
-  if (page === 'me') { if (r.a && BY[r.a]) { local.me = r.a; saveLocal(); } v.innerHTML = viewMe(r.a); bindMe(); }
+  if (page === 'me') { if (r.a && BY[r.a]) { local.me = r.a; saveLocal(); } v.innerHTML = viewMe(r.a) + lieuPanel(r.a); bindMe(); }
   if (page === 'requests') { v.innerHTML = viewRequests(r.a, r.b); bindRequests(); if (r.a) history.replaceState(null, '', '#/requests'); }
   if (page === 'summary') { v.innerHTML = viewSummary(); bindSummary(); }
   if (page === 'contact') { v.innerHTML = viewContact(); }
-  if (page === 'admin') { if (r.a && SECTIONS.some(x => x[0] === r.a)) { if (adm.section !== r.a) adm.sel = null; adm.section = r.a; } v.innerHTML = viewAdmin(); bindAdmin(); tickLock(); } else { $('#view').onclick = null; $('#view').oninput = null; }
+  if (page === 'admin') { if (r.a && SECTIONS.some(x => x[0] === r.a)) { if (adm.section !== r.a) adm.sel = null; adm.section = r.a; } v.innerHTML = viewAdmin(); bindAdmin(); tickLock(); } else { $('#view').onclick = null; $('#view').oninput = null; $('#view').onchange = null; }
   const b = $('#banner');
   document.body.classList.toggle('admin-on', page === 'admin' && adm.unlocked);
   b.innerHTML = (!LIVE ? '<div class="strip">PREVIEW MODE · REQUESTS ARE SAVED ON THIS DEVICE ONLY</div>' : '') + (LIVE && !online ? '<div class="strip warn" role="alert">CAN\'T REACH THE SERVER · ' + (local.cache ? 'SHOWING THE LAST ROSTER LOADED ON THIS PHONE' : 'CHECK YOUR CONNECTION AND RELOAD') + '</div>' : '');
