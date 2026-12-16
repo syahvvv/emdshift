@@ -95,6 +95,12 @@ const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest
   const prev = await p.locator('#wa-prev').textContent();
   check('WhatsApp preview has no "Rule check" line and includes the reason', !/rule check/i.test(prev) && prev.includes('Reason: Family event'));
   await p.click('button[type=submit]');
+  const q = await p.locator('#cq').textContent();
+  check('Submit asks "Are you sure you want to SWAP?" before anything is sent', /Are you sure you want to SWAP\?/.test(q) && (await p.evaluate(() => window.__opened.length)) === 0 && (await p.locator('.cbox').textContent()).includes('YOU GIVE'));
+  await p.click('#c-no');
+  check('NO closes the box and sends nothing', (await p.locator('.cdim').count()) === 0 && (await p.evaluate(() => window.__opened.length)) === 0 && (await p.locator('.cols .rq').count()) === 0);
+  await p.click('button[type=submit]');
+  await p.click('#c-yes');
   await p.waitForSelector('.cols .rq');
   const opened = await p.evaluate(() => window.__opened);
   check('Submit opens WhatsApp to +673 811 6262 with the request', opened.length === 1 && opened[0].startsWith('https://wa.me/6738116262?text=') && decodeURIComponent(opened[0]).includes('Type: Swap'), opened[0] && opened[0].slice(0, 60));
@@ -118,6 +124,14 @@ const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest
   check('Leave: last day before first day is refused', (await p.locator('.chk.bad').count()) === 1 && await p.locator('button[type=submit]').isDisabled());
   await p.fill('#f-to', '2027-01-25'); await p.dispatchEvent('#f-to', 'change');
   check('Leave: valid dates pass', (await p.locator('.chk.ok').count()) === 1 && !(await p.locator('button[type=submit]').isDisabled()));
+  await p.click('button[type=submit]');
+  check('Leave: confirm box asks about LEAVE and shows first and last day', /LEAVE\?/.test(await p.locator('#cq').textContent()) && (await p.locator('.cbox').textContent()).includes('LAST DAY'));
+  await p.keyboard.press('Escape');
+  check('Leave: Escape closes the box without sending', (await p.locator('.cdim').count()) === 0 && (await p.evaluate(() => window.__opened.length)) === 0);
+  await p.close();
+  p = await page('#/requests', '2027-01-14T21:10', { width: 390, height: 844 });
+  const fy = (await p.locator('.reqform').boundingBox()).y, by = (await p.locator('.cols').boundingBox()).y;
+  check('Phone: New Request form is above the board and starts on the first screen', fy < by && fy < 844, Math.round(fy) + 'px');
   await p.close();
 
   // ---- Summary
@@ -211,8 +225,9 @@ const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest
   await p.click('a[href="#/admin/rosters"]'); await p.waitForTimeout(200);
   await p.click('.mtile[data-month="2"]'); await p.waitForTimeout(200);
   check('Admin: March now shows the new day shift to fill, publish blocked', (await p.locator('.issue').count()) === 1 && await p.locator('button[data-act="publish"]').isDisabled());
-  await p.click('.issue button[data-slot]'); await p.click('button[data-act="fill"]'); await p.waitForTimeout(200);
-  check('Admin: auto-fill fixes it', (await p.locator('.issue').count()) === 0);
+  await p.click('.issue button[data-slot]'); await p.click('button[data-act="fill"]');
+  await p.waitForFunction(() => !document.querySelector('.issue'), null, { timeout: 5000 }).catch(() => {});
+  check('Admin: auto-fill fixes it', (await p.locator('.issue').count()) === 0, (await p.locator('.issue').allTextContents()).join(' / ').slice(0, 300));
   await tap2(p, 'button[data-act="publish"]');
   // settings
   await p.click('a[href="#/admin/settings"]'); await p.waitForTimeout(200);
