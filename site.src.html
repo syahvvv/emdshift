@@ -758,21 +758,32 @@ function reqWhat(r) {
 }
 let form = { who: null, type: 'swap', shiftA: '', with: '', from: '', to: '', reason: '' };
 function upcoming(id) { const now = nowMin(); return shiftsOf(id).filter(k => keyStart(k) > now && visibleKey(k)); }
+// Minutes of rest a person keeps around a shift they would take, ignoring the shift they give away.
+function restAround(person, x, leaving) {
+  let best = Infinity;
+  Object.keys(EFF).forEach(y => {
+    if (y === x || y === leaving || !EFF[y].includes(person)) return;
+    const gap = keyStart(y) >= keyEnd(x) ? keyStart(y) - keyEnd(x) : keyStart(x) - keyEnd(y);
+    if (gap >= 0 && gap < best) best = gap;
+  });
+  return best;   // Infinity = no other shift nearby
+}
+function gapLabel(g) { return g === Infinity ? 'no other shift near' : (g / 60).toFixed(g % 60 ? 1 : 0) + 'h rest around it'; }
 function swapOptions(a, k) {
   if (!a || !k) return [];
   const out = [];
   Object.keys(EFF).filter(x => visibleKey(x) && keyStart(x) > nowMin() && x !== k && !EFF[x].includes(a)).sort((x, y) => keyStart(x) - keyStart(y)).forEach(x => {
-    EFF[x].forEach(b => { if (!EFF[k].includes(b) && checkChange({ type: 'swap', staffA: a, shiftA: k, staffB: b, shiftB: x }).errs.length === 0) out.push({ b, x }); });
+    EFF[x].forEach(b => { if (!EFF[k].includes(b) && checkChange({ type: 'swap', staffA: a, shiftA: k, staffB: b, shiftB: x }).errs.length === 0) out.push({ b, x, gap: restAround(b, x, x) }); });
   });
-  return out;
+  return out.sort((p, q) => q.gap - p.gap);
 }
 function takeOptions(me) {
   if (!me) return [];
   const out = [];
   Object.keys(EFF).filter(x => visibleKey(x) && keyStart(x) > nowMin() && !EFF[x].includes(me)).sort((x, y) => keyStart(x) - keyStart(y)).forEach(x => {
-    EFF[x].forEach(a => { if (checkChange({ type: 'cover', staffA: a, shiftA: x, staffB: me }).errs.length === 0) out.push({ a, x }); });
+    EFF[x].forEach(a => { if (checkChange({ type: 'cover', staffA: a, shiftA: x, staffB: me }).errs.length === 0) out.push({ a, x, gap: restAround(me, x, null) }); });
   });
-  return out;
+  return out.sort((p, q) => q.gap - p.gap);
 }
 function draftRequest() {
   const f = form, me = f.who;
@@ -842,11 +853,11 @@ function formBody() {
     const opts = swapOptions(me, f.shiftA);
     if (f.with && !opts.some(o => o.b + '@' + o.x === f.with)) f.with = '';
     fields = `<div class="f2"><div style="display:flex;flex-direction:column;gap:5px"><label for="f-a" class="fl">MY SHIFT</label><select id="f-a" class="inp" ${me ? '' : 'disabled'}><option value="">${me ? (mine.length ? 'Pick…' : 'No upcoming shifts') : 'Pick your name first'}</option>${mine.map(k => `<option value="${esc(k)}" ${k === f.shiftA ? 'selected' : ''}>${esc(klabel(k))}</option>`).join('')}</select></div>
-      <div style="display:flex;flex-direction:column;gap:5px"><label for="f-w" class="fl">SWAP WITH</label><select id="f-w" class="inp" ${f.shiftA ? '' : 'disabled'}><option value="">${f.shiftA ? (opts.length ? `Pick… (${opts.length} fit the rules)` : 'Nobody fits the rules') : 'Pick your shift first'}</option>${opts.map(o => `<option value="${esc(o.b + '@' + o.x)}" ${o.b + '@' + o.x === f.with ? 'selected' : ''}>${esc(BY[o.b].short + ' · ' + klabel(o.x))}</option>`).join('')}</select></div></div>`;
+      <div style="display:flex;flex-direction:column;gap:5px"><label for="f-w" class="fl">SWAP WITH</label><select id="f-w" class="inp" ${f.shiftA ? '' : 'disabled'}><option value="">${f.shiftA ? (opts.length ? `Pick… (${opts.length} fit the rules)` : 'Nobody fits the rules') : 'Pick your shift first'}</option>${opts.map((o, i) => `<option value="${esc(o.b + '@' + o.x)}" ${o.b + '@' + o.x === f.with ? 'selected' : ''}>${i === 0 ? '★ Best fit · ' : ''}${esc(BY[o.b].short + ' · ' + klabel(o.x) + ' · ' + gapLabel(o.gap))}</option>`).join('')}</select></div></div>`;
   } else if (f.type === 'cover') {
     const opts = takeOptions(me);
     if (f.with && !opts.some(o => o.a + '@' + o.x === f.with)) f.with = '';
-    fields = `<div style="display:flex;flex-direction:column;gap:5px"><label for="f-w" class="fl">SHIFT TO TAKE OVER</label><select id="f-w" class="inp" ${me ? '' : 'disabled'}><option value="">${me ? (opts.length ? `Pick… (${opts.length} fit the rules)` : 'No shifts fit the rules') : 'Pick your name first'}</option>${opts.map(o => `<option value="${esc(o.a + '@' + o.x)}" ${o.a + '@' + o.x === f.with ? 'selected' : ''}>${esc(klabel(o.x) + ' · from ' + BY[o.a].short)}</option>`).join('')}</select></div>`;
+    fields = `<div style="display:flex;flex-direction:column;gap:5px"><label for="f-w" class="fl">SHIFT TO TAKE OVER</label><select id="f-w" class="inp" ${me ? '' : 'disabled'}><option value="">${me ? (opts.length ? `Pick… (${opts.length} fit the rules)` : 'No shifts fit the rules') : 'Pick your name first'}</option>${opts.map((o, i) => `<option value="${esc(o.a + '@' + o.x)}" ${o.a + '@' + o.x === f.with ? 'selected' : ''}>${i === 0 ? '★ Best fit · ' : ''}${esc(klabel(o.x) + ' · from ' + BY[o.a].short + ' · ' + gapLabel(o.gap))}</option>`).join('')}</select></div>`;
   } else if (f.type === 'leave') {
     const min = today >= YEAR + '-01-01' ? today : YEAR + '-01-01';
     fields = `<div class="f2"><div style="display:flex;flex-direction:column;gap:5px"><label for="f-from" class="fl">FIRST DAY</label><input type="date" id="f-from" class="inp" min="${min}" max="${YEAR}-12-31" value="${esc(f.from)}"></div>
