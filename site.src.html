@@ -18,7 +18,7 @@ body.hero-on{background-image:url(/*IMG:roster-hero.webp*/),linear-gradient(#C9D
 a{color:var(--blue)}a:hover{color:var(--navy)}
 button,input,select,textarea{font:inherit;color:inherit}
 .mono{font-family:var(--mono)}
-.lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 .box{background:#FFFFFF;border:2px solid var(--navy)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .strip{background:var(--navy);color:#CFE6F5;font:500 11.5px var(--mono);letter-spacing:.05em;padding:6px max(16px,env(safe-area-inset-left));text-align:center}
@@ -106,7 +106,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .cell.blank::before,.cell.blank::after{display:none}
 .cell-h{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 4px}
 .cell-d{font:700 20px var(--mono)}
-.phn{font-size:12px;font-weight:600;color:var(--red);padding:0 8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phn{font-size:14px;font-weight:600;color:var(--red);padding:0 8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbox{margin:0 6px 4px;padding:3px 2px 3px 4px;display:flex;flex-direction:column;gap:1px}
 .sbox.D{background:var(--amberbg);border-left:3px solid var(--amber)}
 .sbox.N{background:#EAF2F9;border-left:3px solid var(--navy);margin-top:auto;margin-bottom:6px}
@@ -114,7 +114,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .sbox-k{font:700 9.5px var(--mono);letter-spacing:.1em;padding:0 4px;display:flex;justify-content:space-between}
 .sbox.D .sbox-k{color:var(--amberink)}
 .noday{margin:0 6px 4px;border:1px dashed #B6D3E8;color:#7D97AF;font:500 9.5px var(--mono);letter-spacing:.08em;padding:4px 6px;text-align:center}
-.nm{display:flex;align-items:center;gap:6px;width:100%;font-size:13px;line-height:1.25;padding:1px 4px;border:0;border-radius:3px;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.nm{display:flex;align-items:center;gap:6px;width:100%;font-size:16px;line-height:1.3;padding:1px 4px;border:0;border-radius:3px;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
 .nm:hover{background:#D7ECF8}
 .nm.hl{background:var(--cyan);color:#FFFFFF;font-weight:600}
 .nm.hl:hover{background:#1B8FC0}
@@ -269,7 +269,6 @@ textarea.inp{padding:10px 12px;min-height:64px;resize:vertical}
       <a class="tab" href="#/contact" data-tab="contact"><b>05</b>CONTACT</a>
     </div>
     <div class="tabs-r">
-      <a class="btn sm wa" id="wa-top" href="#/contact"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp Admin</a>
       <a class="btn sm" href="#/admin"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Admin</a>
     </div>
   </nav>
@@ -580,7 +579,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { con
 window.addEventListener('resize', placePop);
 
 /* ================= VIEWS ================= */
-const ui = { month: null, find: '' };
+const ui = { month: null, find: '', sortBy: 'team' };
 
 /* ----- 01 Roster ----- */
 function nameBtn(id, m, hl, k) {
@@ -936,9 +935,16 @@ function viewSummary() {
   const maxW = Math.max(...rows.map(r => r.weekend + r.holiday)), avgW = (sum('weekend') + sum('holiday')) / n;
   if (maxW - avgW >= 1.5) notes.push(['#D99A32', `Some staff have <strong>${maxW} weekend/holiday shifts</strong> vs ${avgW.toFixed(1)} average. The next month evens it out.`]);
   const MAX = Math.max(hi, Math.ceil(sum('total') / n) + 1), avgT = sum('total') / n;
-  rows.sort((a, b) => b.total - a.total || (b.weekend + b.holiday) - (a.weekend + a.holiday) || a.s.short.localeCompare(b.s.short));
+  const sorters = {
+    team: (a, b) => a.s.team.localeCompare(b.s.team, undefined, { numeric: true }) || a.s.short.localeCompare(b.s.short),
+    role: (a, b) => a.s.role.localeCompare(b.s.role) || a.s.team.localeCompare(b.s.team, undefined, { numeric: true }) || a.s.short.localeCompare(b.s.short),
+    total: (a, b) => b.total - a.total || (b.weekend + b.holiday) - (a.weekend + a.holiday) || a.s.short.localeCompare(b.s.short),
+    name: (a, b) => a.s.short.localeCompare(b.s.short)
+  };
+  rows.sort(sorters[ui.sortBy] || sorters.team);
   return `<div class="tools"><div class="tools-l"><label for="sum-m" class="fl">PERIOD</label><select id="sum-m" class="inp" style="width:auto">${pubMonths.map(m => `<option value="${m}" ${ui.sum === m ? 'selected' : ''}>${MONTHS[m]} ${YEAR}</option>`).join('')}<option value="year" ${year ? 'selected' : ''}>${YEAR} so far (${pubMonths.length} month${pubMonths.length > 1 ? 's' : ''})</option></select></div>
-      <span class="mono" style="font-size:11px;color:var(--ink2);letter-spacing:.05em">COUNTED FROM 1 JAN ${YEAR} · CARRIES FORWARD MONTH TO MONTH</span></div>
+      <span class="mono" style="font-size:11px;color:var(--ink2);letter-spacing:.05em">COUNTED FROM 1 JAN ${YEAR} · CARRIES FORWARD MONTH TO MONTH</span>
+      <label for="sum-sort" class="fl">SORT BY</label><select id="sum-sort" class="inp" style="width:auto"><option value="team" ${ui.sortBy === 'team' ? 'selected' : ''}>Team (Fitter 1–4, Maintenance 1–4)</option><option value="role" ${ui.sortBy === 'role' ? 'selected' : ''}>Role (Fitter, then Maintenance)</option><option value="total" ${ui.sortBy === 'total' ? 'selected' : ''}>Most shifts first</option><option value="name" ${ui.sortBy === 'name' ? 'selected' : ''}>Name A–Z</option></select></div>
     <section aria-label="Spread" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${spread}</section>
     <section aria-label="Notes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">${notes.map((x, i) => `<div class="box note" style="border-left:6px solid ${x[0]}"><div class="lbl">NOTE ${pad(i + 1)}</div>${x[1]}</div>`).join('')}</section>
     <section class="box" aria-label="Per person"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:2px solid var(--navy)"><h1 class="h" style="font-size:22px">SHIFTS PER PERSON</h1>
@@ -952,7 +958,7 @@ function viewSummary() {
         <span class="mono" style="font-size:10.5px;font-weight:700;letter-spacing:.04em">${r.leave ? `<span style="color:var(--ink2);background:#EEF2F6;padding:2px 6px">LEAVE ${r.leave}D · FAIR ${r.fair.toFixed(1)}</span>` : (r.weekend + r.holiday) - avgW >= 1.5 ? '<span style="color:var(--amberink);background:var(--amberbg);padding:2px 6px">WEEKEND HIGH</span>' : ''}</span></div>`).join('')}
       </div></div></section>`;
 }
-function bindSummary() { const s = $('#sum-m'); if (s) s.onchange = () => { ui.sum = s.value === 'year' ? 'year' : +s.value; render(); }; }
+function bindSummary() { const s = $('#sum-m'); if (s) s.onchange = () => { ui.sum = s.value === 'year' ? 'year' : +s.value; render(); }; const o = $('#sum-sort'); if (o) o.onchange = () => { ui.sortBy = o.value; render(); }; }
 
 /* ----- 05 Contact ----- */
 function viewContact() {
@@ -1064,7 +1070,8 @@ function admRosters() {
   const counts = STAFF.map(s => Object.keys(a).filter(k => a[k].includes(s.id)).length), lo = Math.min(...counts), hi = Math.max(...counts);
   const stTag = st === 'published' ? '<span class="tag done">PUBLISHED · STAFF CAN SEE</span>' : st === 'draft' ? '<span class="tag" style="border:1.5px dashed var(--navy)">DRAFT · HIDDEN FROM STAFF</span>' : built ? '<span class="tag" style="border:1.5px dashed var(--navy)">NEW DRAFT · HIDDEN FROM STAFF</span>' : '<span class="tag" style="border:1px dashed var(--muted);color:var(--muted)">NOT BUILT</span>';
   const canPublish = built && !issues.length;
-  const btns = `${cbtn('gen', built ? 'Re-generate' : 'Auto-generate', st === 'published' ? 'Replace the published roster? Tap again' : 'Replace this draft? Tap again', '', '')}
+  const btns = `${cbtn('gen', built ? 'Re-generate' : 'Auto-generate', st === 'published' ? 'Replace the published roster? Tap again' : 'Replace this draft? Tap again', built ? 'pri' : '', '')}
+    <a href="#/admin/leave" class="btn">Plan leave</a>
     ${adm.dirty ? `<button type="button" class="btn" data-act="save">Save draft${st === 'published' ? ' (hides month)' : ''}</button>` : ''}
     ${built && (adm.dirty || st !== 'published' || issues.length) ? cbtn('publish', issues.length ? `Publish · fix ${issues.length} first` : st === 'published' ? 'Publish changes' : 'Publish', 'Staff will see this. Tap again', 'wa', canPublish ? '' : 'disabled') : ''}
     ${st === 'published' && !adm.dirty && !issues.length ? cbtn('unpublish', 'Back to draft', 'Hide this month from staff? Tap again', '') : ''}`;
