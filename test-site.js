@@ -130,6 +130,11 @@ const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest
   check('Summary: 2027 so far adds January + February', ytot.reduce((a, b) => a + +b, 0) === Object.keys(both).length * 3);
   await p.close();
 
+  // ---- In-lieu / off tab
+  p = await page('#/inlieu');
+  check('In-lieu tab: one row per January day with off-day chips', (await p.locator('.lrow').count()) === 31 && (await p.locator('.lchip.lieu').count()) > 0);
+  await p.close();
+
   // ---- Contact
   p = await page('#/contact');
   const hrefs = await p.locator('a[href^="https://wa.me/"]').evaluateAll(as => as.map(a => a.href));
@@ -146,7 +151,7 @@ const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest
 
   // ---- Mobile
   let wide = [];
-  for (const h of ['#/roster', '#/me/' + ZAIM, '#/requests', '#/summary', '#/contact']) {
+  for (const h of ['#/roster', '#/me/' + ZAIM, '#/requests', '#/summary', '#/inlieu', '#/contact']) {
     p = await page(h, '2027-01-14T21:10', { width: 390, height: 844 });
     const w = await p.evaluate(() => document.documentElement.scrollWidth);
     if (w > 390) wide.push(h + ':' + w);
