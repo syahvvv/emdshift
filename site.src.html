@@ -66,12 +66,12 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 .empty{padding:18px;color:var(--muted);font:500 13px var(--mono);letter-spacing:.04em}
 /* hero / on duty */
 .duty{flex:999 1 640px;min-width:0;background:var(--navy);color:#FFFFFF;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
-.duty-k{font:500 11.5px var(--mono);letter-spacing:.1em;color:#7FC8EA}
+.duty-k{font:600 15px var(--mono);letter-spacing:.1em;color:#7FC8EA}
 .crew{display:flex;align-items:center;flex-wrap:wrap;row-gap:8px}
-.crew-p{display:flex;align-items:center;gap:10px;border:1.5px solid var(--cyan);padding:8px 12px;background:#13355A;color:#FFFFFF;cursor:pointer;text-align:left}
+.crew-p{display:flex;align-items:center;gap:12px;border:1.5px solid var(--cyan);padding:12px 16px;background:#13355A;color:#FFFFFF;cursor:pointer;text-align:left}
 .crew-p:hover{background:#1A4470}
-.crew-n{font-size:20px;font-weight:700;line-height:1.05;display:block}
-.crew-t{font:500 10px var(--mono);letter-spacing:.08em;color:#9FC9E6;display:block}
+.crew-n{font-size:28px;font-weight:700;line-height:1.05;display:block}
+.crew-t{font:500 13px var(--mono);letter-spacing:.08em;color:#9FC9E6;display:block}
 .valve{width:28px;height:2px;background:var(--cyan);position:relative;flex:none}
 .valve::after{content:"";position:absolute;left:8px;top:-5px;width:10px;height:10px;border:1.5px solid var(--cyan);transform:rotate(45deg);background:var(--navy)}
 .kpis{flex:1 1 380px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#FFFFFF;border:2px solid var(--navy)}
@@ -706,8 +706,8 @@ function viewMe(id) {
         <div style="min-width:0"><div class="lbl">Staff · ${esc(s.team)} · ID ${esc(s.id)}</div><h1 style="font-size:30px;line-height:1.05;margin-top:2px">${esc(s.name)}</h1>
         <a href="#/me" data-forget="1" class="mono" style="font-size:11px">NOT YOU? CHANGE</a></div></div>
       <div style="flex:1 1 360px;padding:16px 20px;background:var(--navy);color:#FFFFFF;display:flex;flex-direction:column;justify-content:center;gap:4px">
-        ${nextKey ? `<div class="mono" style="font-size:11px;letter-spacing:.1em;color:#7FC8EA">${statusOf(nextKey, now) === 'now' ? 'ON SHIFT NOW' : 'NEXT SHIFT'} · ${TT[nextKey.slice(-1)].label.toUpperCase()} ${esc(TT[nextKey.slice(-1)].time.replace(' – ', '–'))}</div>
-        <div class="mono" style="font-size:34px;font-weight:700;letter-spacing:.02em">${esc(dlabel(nextKey.slice(0, 10)))}</div>
+        ${nextKey ? `<div class="mono" style="font-size:15px;font-weight:600;letter-spacing:.1em;color:#7FC8EA">${statusOf(nextKey, now) === 'now' ? 'ON SHIFT NOW' : 'NEXT SHIFT'} · ${TT[nextKey.slice(-1)].label.toUpperCase()} ${esc(TT[nextKey.slice(-1)].time.replace(' – ', '–'))}</div>
+        <div class="mono" style="font-size:44px;font-weight:700;letter-spacing:.02em;line-height:1.1">${esc(dlabel(nextKey.slice(0, 10)))}</div>
         <div class="mono" style="font-size:11px;color:#9FC9E6">WITH ${esc(crewOf(nextKey).toUpperCase())}</div>` : '<div class="mono" style="font-size:14px;color:#9FC9E6">NO MORE SHIFTS IN THE PUBLISHED MONTHS</div>'}
       </div></section>
     ${VIS.length > 1 ? `<div class="mnav" style="align-self:flex-start"><button type="button" id="m-prev" aria-label="Previous month" ${VIS.indexOf(m) <= 0 ? 'disabled' : ''}>‹</button><span>${MONTHS[m].toUpperCase()} ${YEAR}</span><button type="button" id="m-next" aria-label="Next month" ${VIS.indexOf(m) >= VIS.length - 1 ? 'disabled' : ''}>›</button></div>` : ''}
