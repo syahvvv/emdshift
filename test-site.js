@@ -189,6 +189,17 @@ const breaks = v => v.underfilled.length + v.mix.length + v.team.length + v.rest
   check('Admin: publish asks for a second tap', (await p.locator('button[data-act="publish"]').textContent()).includes('Tap again') && (await p.locator('.mtile').nth(2).textContent()).includes('NOT BUILT'));
   await p.click('button[data-act="publish"]'); await p.waitForTimeout(300);
   check('Admin: second tap publishes March', (await p.locator('.mtile').nth(2).textContent()).includes('PUBLISHED'));
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('button[data-act="xlsx"]')]);
+  await dl.saveAs('/tmp/shift-export.xlsx');
+  const xl = require('child_process').execFileSync('python3', ['-I', '-c', `
+import openpyxl, json; wb = openpyxl.load_workbook('/tmp/shift-export.xlsx'); out = {'sheets': wb.sheetnames}
+for n in wb.sheetnames[1:]:
+    ws = wb[n]; out[n] = sum(1 for r in ws.iter_rows(min_row=2, min_col=3, max_col=4, values_only=True) if r[0])
+ws = wb['Jan 2027']; out['first'] = [ws['A2'].value, ws['B2'].value, ws['C2'].value, ws['D2'].value]; out['merged'] = len(ws.merged_cells.ranges)
+out['names'] = wb['Name list'].max_row - 1; print(json.dumps(out))`]).toString();
+  const X = JSON.parse(xl), jan1 = jan['2027-01-01|D'][0];
+  check('Admin: Excel downloads one file with Name list + Jan, Feb, Mar', JSON.stringify(X.sheets) === JSON.stringify(['Name list', 'Jan 2027', 'Feb 2027', 'Mar 2027']) && X.names === 35, X.sheets.join(', '));
+  check('Admin: Excel has every rostered person with ID and full name, date and shift merged', X['Jan 2027'] === 129 && X.first[0] === "01.01.2027\nFriday\nPH · New Year's Day" && X.first[1] === 'Day' && X.first[2] === jan1 && X.first[3] === staff.find(x => x.id === jan1).name && X.merged === 86, JSON.stringify(X.first).slice(0, 120));
   // replacement suggestions
   await p.locator('.aslot .nm[data-id]').nth(5).click();
   const nSug = await p.locator('#selp [data-rep]').count();
